@@ -25,11 +25,8 @@ type UserRepo interface {
 }
 
 type RefreshRepo interface {
-	// Сохраняем новый refresh (hash) с parent для ротации.
 	Insert(ctx context.Context, userID int64, tokenHash string, expiresAt time.Time, parentID *int64) (int64, error)
-	// Находим по hash, проверяем revoke/expiry.
 	Find(ctx context.Context, tokenHash string) (*domain.RefreshRow, error)
-	// Помечаем токен/семейство как отозванные.
 	Revoke(ctx context.Context, id int64) error
 	RevokeFamily(ctx context.Context, userID int64, parentID int64) error
 }

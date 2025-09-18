@@ -337,13 +337,13 @@ func TestAuthHandlers(t *testing.T) {
 					setupMock: func(m *mockAuthService) {
 						m.logoutErr = nil
 					},
-					wantStatus: http.StatusOK,
+					wantStatus: http.StatusNoContent,
 				},
 				{
 					name:        "logout без токена",
 					cookieValue: "",
 					setupMock:   func(m *mockAuthService) {},
-					wantStatus:  http.StatusOK,
+					wantStatus:  http.StatusNoContent,
 				},
 				{
 					name:        "ошибка при logout",
@@ -351,7 +351,7 @@ func TestAuthHandlers(t *testing.T) {
 					setupMock: func(m *mockAuthService) {
 						m.logoutErr = errors.New("database error")
 					},
-					wantStatus: http.StatusOK, // Ошибки игнорируются
+					wantStatus: http.StatusNoContent, // Ошибки игнорируются
 				},
 			}
 

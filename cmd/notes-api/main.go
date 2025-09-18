@@ -22,7 +22,7 @@ func main() {
 		log.Fatal("DATABASE_URL is required, e.g. postgres://user:pass@localhost:5432/app?sslmode=disable")
 	}
 
-	accessKey := []byte(os.Getenv("JWT_ACCESS_KEY")) // секрет HS256
+	accessKey := []byte(os.Getenv("JWT_ACCESS_KEY"))
 	if len(accessKey) == 0 {
 		log.Fatal("JWT_ACCESS_KEY is required")
 	}

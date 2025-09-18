@@ -14,11 +14,11 @@ import (
 )
 
 type AuthConfig struct {
-	AccessTTL     time.Duration // например, 15 * time.Minute
-	RefreshTTL    time.Duration // например, 30 * 24h
+	AccessTTL     time.Duration
+	RefreshTTL    time.Duration
 	JWTIssuer     string
 	JWTAudience   string
-	JWTSigningKey []byte // HS256
+	JWTSigningKey []byte
 }
 
 type authService struct {
@@ -85,14 +85,16 @@ func (s *authService) Refresh(ctx context.Context, refresh string, now time.Time
 	if err != nil || row == nil || row.Revoked || now.After(row.ExpiresAt) {
 		return "", "", domain.ErrBadCredentials
 	}
-	// Ротация: помечаем текущий как revoked и выдаём новый с parent=row.ID
+
 	if err := s.refresh.Revoke(ctx, row.ID); err != nil {
 		return "", "", err
 	}
+
 	newAccess, err := s.makeAccessJWT(row.UserID, "", "", now, s.cfg.AccessTTL)
 	if err != nil {
 		return "", "", err
 	}
+
 	newRefresh, newRefreshHash, err := makeOpaqueRandom()
 	if err != nil {
 		return "", "", err
@@ -100,6 +102,7 @@ func (s *authService) Refresh(ctx context.Context, refresh string, now time.Time
 	if _, err := s.refresh.Insert(ctx, row.UserID, newRefreshHash, now.Add(s.cfg.RefreshTTL), &row.ID); err != nil {
 		return "", "", err
 	}
+
 	return newAccess, newRefresh, nil
 }
 

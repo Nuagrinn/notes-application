@@ -128,7 +128,7 @@ func (h *AuthHandlers) logout(c *gin.Context) {
 	}
 
 	h.clearCookies(c)
-	c.Status(http.StatusOK)
+	c.Status(http.StatusNoContent)
 }
 
 func (h *AuthHandlers) me(c *gin.Context) {
@@ -149,7 +149,6 @@ func (h *AuthHandlers) authn() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		access, _ := c.Cookie(h.cfg.AccessName)
 		if access == "" {
-			// поддержим Authorization: Bearer <token>
 			if hdr := c.GetHeader("Authorization"); len(hdr) > 7 && hdr[:7] == "Bearer " {
 				access = hdr[7:]
 			}
